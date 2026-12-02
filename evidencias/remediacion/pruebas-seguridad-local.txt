@@ -1,0 +1,13 @@
+=== H-G10-05: Proteccion CSRF ===
+HTTP: 403
+=== H-G10-02: Archivos sensibles ===
+Ruta: backup/config.php.bak
+HTTP: 404
+Ruta: database.json
+HTTP: 404
+Ruta: admin.json
+HTTP: 404
+=== H-G10-03: Acceso administrativo ===
+HTTP: 401
+=== H-G10-09: Atributos de cookies ===
+Set-Cookie: INKASTORE=[OCULTO]; path=/; secure; HttpOnly; SameSite=Lax

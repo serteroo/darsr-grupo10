@@ -1,0 +1,14 @@
+EMPRESA INKA - GRUPO 10
+H-G10-03: Proteccion adicional de autenticacion.
+
+Intento 1: HTTP 401
+Intento 2: HTTP 401
+Intento 3: HTTP 401
+Intento 4: HTTP 401
+Intento 5: HTTP 401
+Intento 6: HTTP 429
+
+Estado: APROBADO.
+Bloqueo configurado: 900 segundos.
+Metodo: Prueba secuencial mediante Curl.
+Entorno: Localhost.

@@ -1,0 +1,14 @@
+id	nombre	stock
+1	Terminal POS Biom‚trico INKA-Pay Pro	24
+2	Licencia Anual Suite Gesti¢n Comercial INKA	99
+3	Servidor Rack Corporativo INKA-Core R240	8
+4	Token Criptogr fico USB FIDO2 INKA-Key	60
+5	Servicio de Respaldo y Custodia Documental	40
+6	Kit Lector de C‚dula y Firma Electr¢nica	30
+id	cliente_id	total	estado
+1	1	429900	Completado
+2	2	128700	En Proceso
+3	4	429900	Registrado
+id	pedido_id	producto_id	cantidad	precio
+4	3	1	1	249900
+5	3	2	1	180000

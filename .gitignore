@@ -12,7 +12,6 @@ secrets/
 originales/
 *.bak
 *.backup
-inka-web/config.php
 
 # Dependencias
 node_modules/
@@ -30,3 +29,9 @@ Thumbs.db
 # Editores
 .vscode/
 .idea/
+
+# Configuracion privada de INKA
+database.json
+
+# Credenciales administrativas
+admin.json

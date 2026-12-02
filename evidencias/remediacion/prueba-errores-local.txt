@@ -1,0 +1,4 @@
+=== H-G10-08: Manejo seguro de errores ===
+Entorno local con configuracion inexistente.
+Servicio temporalmente no disponible.
+HTTP: 500

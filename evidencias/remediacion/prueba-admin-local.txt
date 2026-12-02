@@ -1,0 +1,26 @@
+EMPRESA INKA - GRUPO 10
+Fecha: 01-12-2026
+Entorno: PHP 8.2.12 y MariaDB 10.4.32 local.
+
+H-G10-03: Autenticacion administrativa
+
+Prueba 1: Acceso sin autenticacion.
+Resultado: HTTP 401.
+Estado: APROBADO.
+
+Prueba 2: Credenciales incorrectas.
+Resultado: Acceso denegado.
+Estado: APROBADO.
+
+Prueba 3: Credenciales correctas.
+Resultado: Acceso autorizado al panel.
+Se visualizan tres pedidos registrados.
+Estado: APROBADO.
+
+Prueba 4: Cierre de sesion.
+Resultado: Retorno al formulario de autenticacion.
+Estado: APROBADO.
+
+Pendiente:
+Limitacion efectiva de intentos de autenticacion.
+Verificacion definitiva sobre HTTPS en AWS.

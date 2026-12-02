@@ -1,0 +1,17 @@
+EMPRESA INKA - GRUPO 10
+H-G10-06: Control insuficiente de stock
+
+Entorno: localhost:8080
+Metodo: Solicitud POST mediante Curl.
+Producto: ID 1.
+Stock disponible: 24 unidades.
+Cantidad solicitada: 999 unidades.
+Token CSRF: Valido.
+
+Resultado esperado: HTTP 409.
+Resultado obtenido: HTTP 409.
+Estado: APROBADO.
+
+Conclusion:
+La aplicacion rechaza solicitudes superiores
+a las existencias disponibles.

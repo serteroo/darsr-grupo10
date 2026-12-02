@@ -1,0 +1,3 @@
+H-G10-01: Conexion con configuracion externa OK
+Usuario: inka_app_local@localhost
+H-G10-04: Codigo de denegacion 1142

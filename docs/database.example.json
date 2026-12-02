@@ -1,0 +1,6 @@
+{
+    "host": "IP_PRIVADA_MARIADB",
+    "user": "inka_app",
+    "password": "REEMPLAZAR_EN_SERVIDOR",
+    "database": "inka_g10"
+}
