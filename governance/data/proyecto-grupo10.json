@@ -1,0 +1,2355 @@
+{
+  "version": 1,
+  "proyecto": {
+    "nombre": "Migracion Segura a AWS - Empresa INKA",
+    "grupo": 10,
+    "integrantes": [
+      "Sebastian",
+      "Renato"
+    ],
+    "institucion": "INACAP La Serena",
+    "asignatura": "Diseno de Arquitectura de Redes Seguras",
+    "docente": "Marcos Rodriguez Cerda",
+    "entrega": "2026-12-09",
+    "repositorio": "https://github.com/serteroo/darsr-grupo10",
+    "publicacion": "https://darsr-grupo10.pages.dev",
+    "plataforma": "AWS Academy"
+  },
+  "alcance": {
+    "descripcion": "El SGSI comprende la infraestructura on-premise documentada, la plataforma comercial INKA, su base de datos y los recursos AWS involucrados en la migracion segura.",
+    "objetivos": [
+      "Proteger la confidencialidad de los datos personales.",
+      "Garantizar la integridad de pedidos y existencias.",
+      "Mantener la disponibilidad de los servicios migrados.",
+      "Aplicar el principio de minimo privilegio.",
+      "Verificar los controles mediante evidencias tecnicas reproducibles."
+    ],
+    "exclusiones": [
+      "Construccion fisica de la infraestructura on-premise.",
+      "Servicios externos ajenos al alcance de la migracion."
+    ],
+    "lineamientos": [
+      "Aplicar minimo privilegio y cuentas individuales.",
+      "Exigir MFA para cuentas administrativas en entornos AWS compatibles.",
+      "Restringir SSH a direcciones IP administrativas autorizadas.",
+      "Mantener MariaDB en una subred privada sin IP publica.",
+      "Proteger datos mediante HTTPS/TLS y cifrado EBS.",
+      "Mantener credenciales fuera del codigo fuente.",
+      "Registrar y revisar eventos administrativos.",
+      "Verificar periodicamente los controles de seguridad."
+    ]
+  },
+  "activos": [
+    {
+      "id": "ACT-01",
+      "nombre": "Enlace ISP",
+      "tipo": "Red",
+      "zona": "WAN",
+      "ip": "203.0.113.18",
+      "servicio": "Internet",
+      "clasificacion": "Interna",
+      "responsable": "Proveedor ISP",
+      "entorno": "On-premise",
+      "estado": "Documentado"
+    },
+    {
+      "id": "ACT-02",
+      "nombre": "Router de borde",
+      "tipo": "Red",
+      "zona": "WAN / DMZ / LAN",
+      "ip": "200.100.0.6",
+      "servicio": "NAT, DHCP y enrutamiento",
+      "clasificacion": "Interna",
+      "responsable": "Administracion INKA",
+      "entorno": "On-premise",
+      "estado": "Documentado"
+    },
+    {
+      "id": "ACT-03",
+      "nombre": "Switch DMZ",
+      "tipo": "Red",
+      "zona": "VLAN 99 y 100",
+      "ip": "No informada",
+      "servicio": "Conmutacion y trunk",
+      "clasificacion": "Interna",
+      "responsable": "Administracion INKA",
+      "entorno": "On-premise",
+      "estado": "Documentado"
+    },
+    {
+      "id": "ACT-04",
+      "nombre": "Servidor web original",
+      "tipo": "Servidor",
+      "zona": "DMZ",
+      "ip": "200.100.0.1/29",
+      "servicio": "Apache, PHP, HTTP, SSH",
+      "clasificacion": "Confidencial",
+      "responsable": "Administracion INKA",
+      "entorno": "On-premise",
+      "estado": "Documentado"
+    },
+    {
+      "id": "ACT-05",
+      "nombre": "Servidor MariaDB original",
+      "tipo": "Base de datos",
+      "zona": "DMZ",
+      "ip": "200.100.0.3/29",
+      "servicio": "MariaDB TCP 3306",
+      "clasificacion": "Confidencial",
+      "responsable": "Administracion INKA",
+      "entorno": "On-premise",
+      "estado": "Documentado"
+    },
+    {
+      "id": "ACT-06",
+      "nombre": "Switch LAN usuarios",
+      "tipo": "Red",
+      "zona": "VLAN 10",
+      "ip": "No informada",
+      "servicio": "Conmutacion LAN",
+      "clasificacion": "Interna",
+      "responsable": "Administracion INKA",
+      "entorno": "On-premise",
+      "estado": "Documentado"
+    },
+    {
+      "id": "ACT-07",
+      "nombre": "Estacion de trabajo",
+      "tipo": "Equipo cliente",
+      "zona": "VLAN 10",
+      "ip": "DHCP - 192.168.10.0/24",
+      "servicio": "Acceso y auditoria",
+      "clasificacion": "Interna",
+      "responsable": "Usuarios INKA",
+      "entorno": "On-premise",
+      "estado": "Documentado"
+    },
+    {
+      "id": "ACT-08",
+      "nombre": "Switch LAN servidores",
+      "tipo": "Red",
+      "zona": "VLAN 20",
+      "ip": "No informada",
+      "servicio": "Conmutacion LAN",
+      "clasificacion": "Interna",
+      "responsable": "Administracion INKA",
+      "entorno": "On-premise",
+      "estado": "Documentado"
+    },
+    {
+      "id": "ACT-09",
+      "nombre": "Servidor de archivos",
+      "tipo": "Servidor",
+      "zona": "VLAN 20",
+      "ip": "192.168.20.10/24",
+      "servicio": "Samba TCP 445, SSH",
+      "clasificacion": "Confidencial",
+      "responsable": "Administracion INKA",
+      "entorno": "On-premise",
+      "estado": "Documentado"
+    },
+    {
+      "id": "ACT-10",
+      "nombre": "VPC Grupo 10",
+      "tipo": "Red virtual",
+      "zona": "AWS",
+      "ip": "10.10.0.0/16",
+      "servicio": "Segmentacion cloud",
+      "clasificacion": "Interna",
+      "responsable": "Renato",
+      "entorno": "AWS",
+      "estado": "Implementado"
+    },
+    {
+      "id": "ACT-11",
+      "nombre": "EC2 Servidor Web",
+      "tipo": "Servidor",
+      "zona": "Subred publica",
+      "ip": "10.10.1.10/24",
+      "servicio": "Apache, PHP 8.3, HTTPS",
+      "clasificacion": "Confidencial",
+      "responsable": "Renato",
+      "entorno": "AWS",
+      "estado": "Implementado"
+    },
+    {
+      "id": "ACT-12",
+      "nombre": "EC2 MariaDB",
+      "tipo": "Base de datos",
+      "zona": "Subred privada",
+      "ip": "10.10.2.10/24",
+      "servicio": "MariaDB 10.11",
+      "clasificacion": "Confidencial",
+      "responsable": "Renato",
+      "entorno": "AWS",
+      "estado": "Implementado"
+    }
+  ],
+  "hallazgos": [
+    {
+      "id": "H-G10-01",
+      "titulo": "Credenciales incrustadas en codigo",
+      "activo": "ACT-04",
+      "vector": "Identidad",
+      "severidad": "Alta",
+      "descripcion": "config.php contiene credenciales de conexion a MariaDB.",
+      "remediacion": "Externalizar credenciales mediante configuracion privada.",
+      "controles": [
+        "A.5.17",
+        "A.8.9",
+        "A.8.28"
+      ],
+      "estado": "Remediado localmente",
+      "evidencia": "evidencias/auditoria/hallazgos-01-04.txt",
+      "prueba": "evidencias/remediacion/prueba-mariadb-local.txt"
+    },
+    {
+      "id": "H-G10-02",
+      "titulo": "Respaldo con credenciales",
+      "activo": "ACT-04",
+      "vector": "Misconfigurations",
+      "severidad": "Alta",
+      "descripcion": "Existe un archivo config.php.bak dentro del directorio web.",
+      "remediacion": "Eliminar respaldos publicos y proteger archivos privados.",
+      "controles": [
+        "A.8.9",
+        "A.8.3"
+      ],
+      "estado": "Remediado localmente",
+      "evidencia": "evidencias/auditoria/hallazgos-01-04.txt",
+      "prueba": "evidencias/remediacion/pruebas-seguridad-local.txt"
+    },
+    {
+      "id": "H-G10-03",
+      "titulo": "Panel administrativo sin autenticacion",
+      "activo": "ACT-04",
+      "vector": "Identidad",
+      "severidad": "Critica",
+      "descripcion": "admin.php permite consultar pedidos y datos personales sin autenticacion previa.",
+      "remediacion": "Implementar autenticacion, sesiones y limitacion de intentos.",
+      "controles": [
+        "A.5.15",
+        "A.8.3",
+        "A.8.5"
+      ],
+      "estado": "Remediado localmente",
+      "evidencia": "evidencias/auditoria/hallazgos-01-04.txt",
+      "prueba": "evidencias/remediacion/prueba-admin-local.txt"
+    },
+    {
+      "id": "H-G10-04",
+      "titulo": "Privilegios excesivos de MariaDB",
+      "activo": "ACT-05",
+      "vector": "Identidad",
+      "severidad": "Critica",
+      "descripcion": "El usuario de aplicacion posee privilegios globales y GRANT OPTION.",
+      "remediacion": "Restringir permisos por tabla y origen de conexion.",
+      "controles": [
+        "A.5.18",
+        "A.8.2",
+        "A.8.3"
+      ],
+      "estado": "Remediado localmente",
+      "evidencia": "evidencias/auditoria/hallazgos-01-04.txt",
+      "prueba": "evidencias/remediacion/prueba-mariadb-local.txt"
+    },
+    {
+      "id": "H-G10-05",
+      "titulo": "Ausencia de proteccion CSRF",
+      "activo": "ACT-04",
+      "vector": "Misconfigurations",
+      "severidad": "Media",
+      "descripcion": "Los formularios POST originales carecen de tokens CSRF explicitos.",
+      "remediacion": "Validar tokens asociados a las sesiones.",
+      "controles": [
+        "A.8.26",
+        "A.8.28"
+      ],
+      "estado": "Remediado localmente",
+      "evidencia": "evidencias/auditoria/hallazgos-05-09.txt",
+      "prueba": "evidencias/remediacion/pruebas-seguridad-local.txt"
+    },
+    {
+      "id": "H-G10-06",
+      "titulo": "Control insuficiente de stock",
+      "activo": "ACT-04",
+      "vector": "Misconfigurations",
+      "severidad": "Alta",
+      "descripcion": "El sistema original no garantiza que el pedido respete las existencias disponibles.",
+      "remediacion": "Validar cantidades y aplicar transacciones con bloqueo de registros.",
+      "controles": [
+        "A.8.26",
+        "A.8.28",
+        "A.8.29"
+      ],
+      "estado": "Remediado localmente",
+      "evidencia": "evidencias/auditoria/hallazgos-05-09.txt",
+      "prueba": "evidencias/remediacion/prueba-stock-local.txt"
+    },
+    {
+      "id": "H-G10-07",
+      "titulo": "Validacion insuficiente de datos",
+      "activo": "ACT-04",
+      "vector": "Misconfigurations",
+      "severidad": "Media",
+      "descripcion": "El formulario original comprueba principalmente campos vacios.",
+      "remediacion": "Validar formatos, longitudes, correo, telefono y RUT.",
+      "controles": [
+        "A.5.34",
+        "A.8.26",
+        "A.8.28"
+      ],
+      "estado": "Remediado localmente",
+      "evidencia": "evidencias/auditoria/hallazgos-05-09.txt",
+      "prueba": "evidencias/remediacion/prueba-checkout-local.txt"
+    },
+    {
+      "id": "H-G10-08",
+      "titulo": "Exposicion de errores internos",
+      "activo": "ACT-04",
+      "vector": "Misconfigurations",
+      "severidad": "Media",
+      "descripcion": "El sistema original muestra mensajes internos de excepciones.",
+      "remediacion": "Centralizar el manejo de errores y devolver mensajes genericos.",
+      "controles": [
+        "A.8.9",
+        "A.8.15",
+        "A.8.28"
+      ],
+      "estado": "Remediado localmente",
+      "evidencia": "evidencias/auditoria/hallazgos-05-09.txt",
+      "prueba": "evidencias/remediacion/prueba-errores-local.txt"
+    },
+    {
+      "id": "H-G10-09",
+      "titulo": "Endurecimiento insuficiente de sesiones",
+      "activo": "ACT-04",
+      "vector": "Identidad",
+      "severidad": "Media",
+      "descripcion": "El codigo original no establece explicitamente atributos seguros de sesion.",
+      "remediacion": "Cookies Secure, HttpOnly, SameSite y sesiones independientes.",
+      "controles": [
+        "A.8.5",
+        "A.8.9"
+      ],
+      "estado": "Validacion parcial",
+      "evidencia": "evidencias/auditoria/hallazgos-05-09.txt",
+      "prueba": "evidencias/remediacion/pruebas-seguridad-local.txt"
+    },
+    {
+      "id": "H-G10-10",
+      "titulo": "Comunicacion HTTP sin TLS",
+      "activo": "ACT-04",
+      "vector": "Datos en transito/reposo",
+      "severidad": "Alta",
+      "descripcion": "La infraestructura original utiliza HTTP para la plataforma comercial.",
+      "remediacion": "Implementar HTTPS y redireccion de HTTP.",
+      "controles": [
+        "A.8.24"
+      ],
+      "estado": "Validacion parcial",
+      "evidencia": "evidencias/on-premise/hallazgos-10-11.txt",
+      "prueba": "HTTPS/TLS reportado como implementado por Renato. Validacion independiente pendiente."
+    },
+    {
+      "id": "H-G10-11",
+      "titulo": "Base de datos ubicada en DMZ",
+      "activo": "ACT-05",
+      "vector": "Exposicion de red",
+      "severidad": "Alta",
+      "descripcion": "La base de datos comparte segmento de red con el servidor web.",
+      "remediacion": "Aislar MariaDB en una subred privada y restringir Security Groups.",
+      "controles": [
+        "A.8.20",
+        "A.8.22"
+      ],
+      "estado": "Validacion parcial",
+      "evidencia": "evidencias/on-premise/hallazgos-10-11.txt",
+      "prueba": "AWS CLI 02-12-2026: MariaDB en subred privada 10.10.2.0/24, sin ruta directa a IGW. TCP 3306 restringido al SG WEB. Validacion final en ejecucion pendiente."
+    }
+  ],
+  "responsabilidades": [
+    {
+      "control": "Seguridad fisica",
+      "aws": "Proteccion de centros de datos e instalaciones.",
+      "inka": "Seleccionar un proveedor adecuado.",
+      "responsable": "AWS"
+    },
+    {
+      "control": "Infraestructura global",
+      "aws": "Operar regiones, zonas y redes fisicas.",
+      "inka": "Seleccionar region y arquitectura.",
+      "responsable": "AWS / INKA"
+    },
+    {
+      "control": "Virtualizacion",
+      "aws": "Seguridad y mantenimiento del hipervisor.",
+      "inka": "Administrar las instancias EC2.",
+      "responsable": "AWS / INKA"
+    },
+    {
+      "control": "IAM y MFA",
+      "aws": "Proporcionar servicios de identidad.",
+      "inka": "Configurar accesos, roles, MFA y minimo privilegio.",
+      "responsable": "INKA"
+    },
+    {
+      "control": "VPC y Security Groups",
+      "aws": "Proporcionar mecanismos de red virtual.",
+      "inka": "Configurar subredes, rutas y reglas de acceso.",
+      "responsable": "INKA"
+    },
+    {
+      "control": "Sistema operativo EC2",
+      "aws": "Mantener la infraestructura subyacente.",
+      "inka": "Actualizar y endurecer Ubuntu Server.",
+      "responsable": "INKA"
+    },
+    {
+      "control": "Aplicacion web",
+      "aws": "Proporcionar capacidad de computo.",
+      "inka": "Corregir vulnerabilidades PHP y controlar accesos.",
+      "responsable": "INKA"
+    },
+    {
+      "control": "Base de datos MariaDB",
+      "aws": "Proporcionar infraestructura EC2.",
+      "inka": "Administrar MariaDB, usuarios y privilegios.",
+      "responsable": "INKA"
+    },
+    {
+      "control": "Cifrado en transito",
+      "aws": "Proporcionar infraestructura compatible.",
+      "inka": "Configurar HTTPS, certificados y TLS.",
+      "responsable": "INKA"
+    },
+    {
+      "control": "Cifrado en reposo",
+      "aws": "Proporcionar EBS y mecanismos KMS.",
+      "inka": "Habilitar cifrado y administrar permisos.",
+      "responsable": "AWS / INKA"
+    },
+    {
+      "control": "Proteccion de datos personales",
+      "aws": "Proteger la infraestructura del servicio.",
+      "inka": "Clasificar, proteger y gestionar los datos personales.",
+      "responsable": "INKA"
+    },
+    {
+      "control": "Registros y trazabilidad",
+      "aws": "Proporcionar AWS CloudTrail.",
+      "inka": "Configurar, revisar y conservar registros.",
+      "responsable": "AWS / INKA"
+    },
+    {
+      "control": "Copias de seguridad",
+      "aws": "Proporcionar mecanismos de snapshots.",
+      "inka": "Definir respaldos y verificar restauraciones.",
+      "responsable": "INKA"
+    },
+    {
+      "control": "Gestion de costos",
+      "aws": "Proporcionar servicios de facturacion y Budgets.",
+      "inka": "Configurar alertas y controlar consumo.",
+      "responsable": "INKA"
+    },
+    {
+      "control": "Respuesta a incidentes",
+      "aws": "Responder a incidentes de su infraestructura.",
+      "inka": "Responder a incidentes de sistemas y datos propios.",
+      "responsable": "AWS / INKA"
+    },
+    {
+      "control": "Cumplimiento normativo",
+      "aws": "Mantener certificaciones de servicios aplicables.",
+      "inka": "Evaluar cumplimiento del SGSI y obligaciones legales.",
+      "responsable": "AWS / INKA"
+    }
+  ],
+  "soa": [
+    {
+      "id": "A.5.1",
+      "nombre": "Politicas de seguridad",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "INKA requiere politicas generales y especificas para proteger su infraestructura y datos.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.2",
+      "nombre": "Roles de seguridad",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Es necesario asignar responsabilidades entre administradores, desarrolladores y AWS.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.3",
+      "nombre": "Separacion de funciones",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "La separacion de tareas reduce cambios no autorizados y conflictos de funciones.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.4",
+      "nombre": "Responsabilidades directivas",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "La direccion de INKA debe asignar y supervisar las obligaciones de seguridad.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.5",
+      "nombre": "Contacto con autoridades",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Se requiere identificar autoridades competentes y canales de notificacion ante incidentes.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.6",
+      "nombre": "Grupos especializados",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "El equipo debe consultar comunidades y fuentes especializadas de ciberseguridad.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.7",
+      "nombre": "Inteligencia de amenazas",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "INKA necesita conocer amenazas que afecten Apache, PHP, MariaDB y AWS.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.8",
+      "nombre": "Seguridad en proyectos",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "La migracion a AWS debe incorporar requisitos de seguridad desde su planificacion.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.9",
+      "nombre": "Inventario de activos",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "La infraestructura original y los recursos AWS deben permanecer inventariados.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.10",
+      "nombre": "Uso aceptable de activos",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Los usuarios deben utilizar los equipos, cuentas y servicios tecnologicos de forma autorizada.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.11",
+      "nombre": "Devolucion de activos",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "La desvinculacion de personal debe contemplar la devolucion de equipos y activos asignados.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.12",
+      "nombre": "Clasificacion de informacion",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "INKA procesa informacion comercial y datos personales que requieren clasificacion.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.13",
+      "nombre": "Etiquetado de informacion",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "La informacion confidencial y las evidencias deben identificarse segun su clasificacion.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.14",
+      "nombre": "Transferencia de informacion",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Los datos enviados por clientes requieren mecanismos seguros de transferencia.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.15",
+      "nombre": "Control de acceso",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-03",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "evidencias/remediacion/prueba-admin-local.txt",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.16",
+      "nombre": "Gestion de identidades",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Las identidades administrativas y de aplicacion deben gestionarse individualmente.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.17",
+      "nombre": "Informacion de autenticacion",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-01",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "evidencias/remediacion/prueba-mariadb-local.txt",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.18",
+      "nombre": "Derechos de acceso",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-04",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "evidencias/remediacion/prueba-mariadb-local.txt",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.19",
+      "nombre": "Seguridad de proveedores",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "AWS actua como proveedor de infraestructura tecnologica.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.20",
+      "nombre": "Acuerdos con proveedores",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Los acuerdos con proveedores tecnologicos deben contemplar requisitos de seguridad.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.21",
+      "nombre": "Cadena de suministro TIC",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "INKA depende de software, bibliotecas y proveedores de infraestructura tecnologica.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.22",
+      "nombre": "Revision de servicios de proveedores",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Los servicios de AWS y otros proveedores deben revisarse ante cambios relevantes.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.23",
+      "nombre": "Seguridad de servicios cloud",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "La migracion requiere controles especificos para los servicios cloud.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.24",
+      "nombre": "Preparacion ante incidentes",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "INKA necesita procedimientos para gestionar incidentes de seguridad.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.25",
+      "nombre": "Evaluacion de eventos",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Los eventos registrados deben clasificarse para determinar si constituyen incidentes.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.26",
+      "nombre": "Respuesta a incidentes",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "INKA necesita procedimientos de contencion, recuperacion y respuesta a incidentes.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.27",
+      "nombre": "Aprendizaje de incidentes",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Los hallazgos e incidentes deben utilizarse para mejorar los controles existentes.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.28",
+      "nombre": "Recopilacion de evidencias",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "La auditoria requiere evidencias reproducibles y trazables.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.29",
+      "nombre": "Seguridad durante interrupciones",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Durante la migracion y las interrupciones deben mantenerse las medidas de seguridad.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.30",
+      "nombre": "Continuidad tecnologica",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "La disponibilidad de la tienda y MariaDB requiere medidas de continuidad.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.31",
+      "nombre": "Requisitos legales y contractuales",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "INKA debe identificar sus obligaciones legales y contractuales aplicables.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.32",
+      "nombre": "Propiedad intelectual",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "El software y los componentes utilizados deben respetar sus licencias.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.33",
+      "nombre": "Proteccion de registros",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Los registros de pedidos y auditoria requieren proteccion.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.34",
+      "nombre": "Privacidad y datos personales",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-07",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "evidencias/remediacion/prueba-checkout-local.txt",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.35",
+      "nombre": "Revision independiente",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Las medidas implementadas requieren revision por una persona distinta de quien las ejecuta.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.5.36",
+      "nombre": "Cumplimiento de politicas",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "Las configuraciones deben contrastarse con las politicas de seguridad.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.5.37",
+      "nombre": "Procedimientos operativos",
+      "categoria": "Organizacionales",
+      "aplicable": true,
+      "justificacion": "El despliegue y las tareas administrativas requieren procedimientos documentados.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.6.1",
+      "nombre": "Seleccion de personal",
+      "categoria": "Personas",
+      "aplicable": true,
+      "justificacion": "El personal con acceso a sistemas sensibles requiere procesos de seleccion proporcionales al riesgo.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.6.2",
+      "nombre": "Condiciones laborales",
+      "categoria": "Personas",
+      "aplicable": true,
+      "justificacion": "Las responsabilidades de seguridad deben incorporarse a las condiciones laborales.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.6.3",
+      "nombre": "Concientizacion y capacitacion",
+      "categoria": "Personas",
+      "aplicable": true,
+      "justificacion": "Los usuarios administrativos requieren capacitacion en seguridad.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.6.4",
+      "nombre": "Proceso disciplinario",
+      "categoria": "Personas",
+      "aplicable": true,
+      "justificacion": "Los incumplimientos de seguridad requieren procedimientos disciplinarios definidos.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.6.5",
+      "nombre": "Responsabilidades tras desvinculacion",
+      "categoria": "Personas",
+      "aplicable": true,
+      "justificacion": "Los accesos deben revocarse cuando una persona cambie de funciones o deje la organizacion.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.6.6",
+      "nombre": "Acuerdos de confidencialidad",
+      "categoria": "Personas",
+      "aplicable": true,
+      "justificacion": "El acceso a datos personales requiere compromisos de confidencialidad.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.6.7",
+      "nombre": "Trabajo remoto",
+      "categoria": "Personas",
+      "aplicable": true,
+      "justificacion": "La administracion remota de AWS y SSH requiere condiciones de acceso seguro.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.6.8",
+      "nombre": "Reporte de eventos de seguridad",
+      "categoria": "Personas",
+      "aplicable": true,
+      "justificacion": "Los usuarios deben disponer de mecanismos de reporte de incidentes.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.7.1",
+      "nombre": "Perimetros fisicos",
+      "categoria": "Fisicos",
+      "aplicable": true,
+      "justificacion": "Los servidores y equipos locales requieren limites fisicos de proteccion.",
+      "responsable": "AWS / INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "AWS protege sus instalaciones. INKA mantiene responsabilidad sobre sus activos locales. Falta evidencia."
+    },
+    {
+      "id": "A.7.2",
+      "nombre": "Acceso fisico",
+      "categoria": "Fisicos",
+      "aplicable": true,
+      "justificacion": "El acceso fisico a servidores y dispositivos de red debe estar restringido.",
+      "responsable": "AWS / INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "AWS protege sus instalaciones. INKA mantiene responsabilidad sobre sus activos locales. Falta evidencia."
+    },
+    {
+      "id": "A.7.3",
+      "nombre": "Proteccion de instalaciones",
+      "categoria": "Fisicos",
+      "aplicable": true,
+      "justificacion": "Las instalaciones de INKA requieren medidas contra accesos fisicos no autorizados.",
+      "responsable": "AWS / INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "AWS protege sus instalaciones. INKA mantiene responsabilidad sobre sus activos locales. Falta evidencia."
+    },
+    {
+      "id": "A.7.4",
+      "nombre": "Monitoreo fisico",
+      "categoria": "Fisicos",
+      "aplicable": true,
+      "justificacion": "Las areas que contienen activos criticos requieren mecanismos de vigilancia.",
+      "responsable": "AWS / INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "AWS protege sus instalaciones. INKA mantiene responsabilidad sobre sus activos locales. Falta evidencia."
+    },
+    {
+      "id": "A.7.5",
+      "nombre": "Amenazas fisicas y ambientales",
+      "categoria": "Fisicos",
+      "aplicable": true,
+      "justificacion": "Los equipos requieren proteccion frente a incendios, agua y amenazas ambientales.",
+      "responsable": "AWS / INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "AWS protege sus instalaciones. INKA mantiene responsabilidad sobre sus activos locales. Falta evidencia."
+    },
+    {
+      "id": "A.7.6",
+      "nombre": "Trabajo en areas seguras",
+      "categoria": "Fisicos",
+      "aplicable": true,
+      "justificacion": "Las actividades realizadas en areas sensibles requieren procedimientos autorizados.",
+      "responsable": "AWS / INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "AWS protege sus instalaciones. INKA mantiene responsabilidad sobre sus activos locales. Falta evidencia."
+    },
+    {
+      "id": "A.7.7",
+      "nombre": "Escritorio y pantalla limpia",
+      "categoria": "Fisicos",
+      "aplicable": true,
+      "justificacion": "Las estaciones administrativas deben evitar la exposicion visual de informacion confidencial.",
+      "responsable": "AWS / INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "AWS protege sus instalaciones. INKA mantiene responsabilidad sobre sus activos locales. Falta evidencia."
+    },
+    {
+      "id": "A.7.8",
+      "nombre": "Ubicacion y proteccion de equipos",
+      "categoria": "Fisicos",
+      "aplicable": true,
+      "justificacion": "Los equipos locales deben ubicarse en lugares protegidos frente a danos y accesos indebidos.",
+      "responsable": "AWS / INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "AWS protege sus instalaciones. INKA mantiene responsabilidad sobre sus activos locales. Falta evidencia."
+    },
+    {
+      "id": "A.7.9",
+      "nombre": "Activos fuera de instalaciones",
+      "categoria": "Fisicos",
+      "aplicable": true,
+      "justificacion": "Los dispositivos utilizados fuera de las instalaciones requieren medidas de proteccion.",
+      "responsable": "AWS / INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "AWS protege sus instalaciones. INKA mantiene responsabilidad sobre sus activos locales. Falta evidencia."
+    },
+    {
+      "id": "A.7.10",
+      "nombre": "Medios de almacenamiento",
+      "categoria": "Fisicos",
+      "aplicable": true,
+      "justificacion": "Los medios que almacenan respaldos y datos deben protegerse durante su ciclo de vida.",
+      "responsable": "AWS / INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "AWS protege sus instalaciones. INKA mantiene responsabilidad sobre sus activos locales. Falta evidencia."
+    },
+    {
+      "id": "A.7.11",
+      "nombre": "Servicios de soporte",
+      "categoria": "Fisicos",
+      "aplicable": true,
+      "justificacion": "Los servicios electricos y de soporte son necesarios para la disponibilidad de los activos.",
+      "responsable": "AWS / INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "AWS protege sus instalaciones. INKA mantiene responsabilidad sobre sus activos locales. Falta evidencia."
+    },
+    {
+      "id": "A.7.12",
+      "nombre": "Proteccion del cableado",
+      "categoria": "Fisicos",
+      "aplicable": true,
+      "justificacion": "El cableado de las redes locales debe protegerse frente a danos e intervenciones.",
+      "responsable": "AWS / INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "AWS protege sus instalaciones. INKA mantiene responsabilidad sobre sus activos locales. Falta evidencia."
+    },
+    {
+      "id": "A.7.13",
+      "nombre": "Mantenimiento de equipos",
+      "categoria": "Fisicos",
+      "aplicable": true,
+      "justificacion": "Los servidores y dispositivos de red requieren mantenimiento autorizado.",
+      "responsable": "AWS / INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "AWS protege sus instalaciones. INKA mantiene responsabilidad sobre sus activos locales. Falta evidencia."
+    },
+    {
+      "id": "A.7.14",
+      "nombre": "Eliminacion o reutilizacion segura",
+      "categoria": "Fisicos",
+      "aplicable": true,
+      "justificacion": "Los equipos retirados deben someterse a procedimientos seguros de eliminacion de datos.",
+      "responsable": "AWS / INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "AWS protege sus instalaciones. INKA mantiene responsabilidad sobre sus activos locales. Falta evidencia."
+    },
+    {
+      "id": "A.8.1",
+      "nombre": "Dispositivos de usuario",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Las estaciones administrativas acceden a recursos sensibles.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.2",
+      "nombre": "Accesos privilegiados",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-04",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "evidencias/remediacion/prueba-mariadb-local.txt",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.3",
+      "nombre": "Restriccion de acceso a informacion",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-02, H-G10-03, H-G10-04",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "evidencias/remediacion/pruebas-seguridad-local.txt\nevidencias/remediacion/prueba-admin-local.txt\nevidencias/remediacion/prueba-mariadb-local.txt",
+      "observaciones": "Evidencia historica AWS 02-12-2026: Restriccion TCP 3306 al SG WEB. No acredita el control ISO completo."
+    },
+    {
+      "id": "A.8.4",
+      "nombre": "Acceso al codigo fuente",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "El repositorio requiere permisos de escritura y control de cambios.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.5",
+      "nombre": "Autenticacion segura",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-03, H-G10-09",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "evidencias/remediacion/prueba-admin-local.txt\nevidencias/remediacion/pruebas-seguridad-local.txt",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.6",
+      "nombre": "Gestion de capacidad",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Las instancias EC2 deben dimensionarse para la carga y presupuesto.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.7",
+      "nombre": "Proteccion contra malware",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Los sistemas operativos requieren medidas de prevencion de malware.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.8",
+      "nombre": "Vulnerabilidades tecnicas",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "La aplicacion PHP, Apache y MariaDB requieren gestion de vulnerabilidades.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.9",
+      "nombre": "Gestion de configuracion",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-01, H-G10-02, H-G10-08, H-G10-09",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "evidencias/remediacion/prueba-mariadb-local.txt\nevidencias/remediacion/pruebas-seguridad-local.txt\nevidencias/remediacion/prueba-errores-local.txt",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.10",
+      "nombre": "Eliminacion de informacion",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Los datos personales y respaldos deben eliminarse cuando finalice su periodo de conservacion.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.8.11",
+      "nombre": "Enmascaramiento de datos",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Los datos utilizados en demostraciones deben ser sinteticos o estar protegidos.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.12",
+      "nombre": "Prevencion de fuga de datos",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Se debe impedir la exposicion de credenciales y datos personales.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.13",
+      "nombre": "Copias de seguridad",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "La base de datos y los recursos persistentes requieren respaldos.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.14",
+      "nombre": "Redundancia tecnologica",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "La disponibilidad de la tienda y MariaDB requiere evaluar redundancia y alternativas de recuperacion.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.8.15",
+      "nombre": "Registros de eventos",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-08",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "evidencias/remediacion/prueba-errores-local.txt",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.16",
+      "nombre": "Monitoreo de actividades",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "CloudTrail y otras evidencias permiten supervisar actividades.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.17",
+      "nombre": "Sincronizacion de relojes",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "La trazabilidad requiere marcas de tiempo coherentes.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.18",
+      "nombre": "Utilidades privilegiadas",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Las herramientas administrativas de Linux y MariaDB requieren accesos restringidos.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.8.19",
+      "nombre": "Instalacion de software",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "La instalacion de software en EC2 debe estar autorizada.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.20",
+      "nombre": "Seguridad de redes",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-11",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "",
+      "observaciones": "Evidencia historica AWS 02-12-2026: VPC, Security Groups y SSH restringido. No acredita el control ISO completo."
+    },
+    {
+      "id": "A.8.21",
+      "nombre": "Seguridad de servicios de red",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Los servicios de red deben limitarse a los necesarios.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.22",
+      "nombre": "Segmentacion de redes",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-11",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "",
+      "observaciones": "Evidencia historica AWS 02-12-2026: Segmentacion publica y privada de AWS. No acredita el control ISO completo."
+    },
+    {
+      "id": "A.8.23",
+      "nombre": "Filtrado web",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Las estaciones de trabajo requieren medidas para reducir el acceso a sitios web maliciosos.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": "Aplicabilidad propuesta. Implementacion pendiente de verificar."
+    },
+    {
+      "id": "A.8.24",
+      "nombre": "Criptografia",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-10",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "",
+      "observaciones": "Evidencia historica AWS 02-12-2026: Cifrado de ambos volumenes EBS. No acredita el control ISO completo."
+    },
+    {
+      "id": "A.8.25",
+      "nombre": "Ciclo de desarrollo seguro",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Las correcciones PHP y SQL deben seguir un proceso de desarrollo seguro.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.26",
+      "nombre": "Requisitos de seguridad de aplicaciones",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-05, H-G10-06, H-G10-07",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "evidencias/remediacion/pruebas-seguridad-local.txt\nevidencias/remediacion/prueba-stock-local.txt\nevidencias/remediacion/prueba-checkout-local.txt",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.27",
+      "nombre": "Arquitectura e ingenieria segura",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "La arquitectura separa redes publicas y privadas.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.28",
+      "nombre": "Programacion segura",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-01, H-G10-05, H-G10-06, H-G10-07, H-G10-08",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "evidencias/remediacion/prueba-mariadb-local.txt\nevidencias/remediacion/pruebas-seguridad-local.txt\nevidencias/remediacion/prueba-stock-local.txt\nevidencias/remediacion/prueba-checkout-local.txt\nevidencias/remediacion/prueba-errores-local.txt",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.29",
+      "nombre": "Pruebas de seguridad",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Relacionado con riesgos identificados en: H-G10-06",
+      "responsable": "INKA",
+      "estado": "En implementacion",
+      "evidencia": "evidencias/remediacion/prueba-stock-local.txt",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.30",
+      "nombre": "Desarrollo externalizado",
+      "categoria": "Tecnologicos",
+      "aplicable": false,
+      "justificacion": "No se contempla desarrollo externalizado dentro del alcance academico actual. Confirmar esta exclusion antes de aprobar la SoA.",
+      "responsable": "INKA",
+      "estado": "No aplica",
+      "evidencia": "",
+      "observaciones": "Exclusion preliminar limitada al proyecto academico. Requiere confirmacion."
+    },
+    {
+      "id": "A.8.31",
+      "nombre": "Separacion de desarrollo, pruebas y produccion",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Las pruebas locales deben mantenerse separadas del entorno AWS.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.32",
+      "nombre": "Gestion de cambios",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "GitHub permite registrar y revisar cambios del proyecto.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.33",
+      "nombre": "Informacion de pruebas",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Las pruebas utilizan registros sinteticos para proteger informacion personal.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    },
+    {
+      "id": "A.8.34",
+      "nombre": "Proteccion durante auditorias",
+      "categoria": "Tecnologicos",
+      "aplicable": true,
+      "justificacion": "Las verificaciones deben ejecutarse sobre infraestructura autorizada.",
+      "responsable": "INKA",
+      "estado": "Pendiente",
+      "evidencia": "",
+      "observaciones": ""
+    }
+  ],
+  "migracion": [
+    {
+      "id": 1,
+      "nombre": "Preparacion del proyecto",
+      "estado": "Completado",
+      "responsable": "Ambos"
+    },
+    {
+      "id": 2,
+      "nombre": "Auditoria tecnica",
+      "estado": "Completado",
+      "responsable": "Sebastian"
+    },
+    {
+      "id": 3,
+      "nombre": "Remediacion web y SQL",
+      "estado": "Completado",
+      "responsable": "Sebastian"
+    },
+    {
+      "id": 4,
+      "nombre": "Pruebas funcionales locales",
+      "estado": "Completado",
+      "responsable": "Sebastian"
+    },
+    {
+      "id": 5,
+      "nombre": "Seguridad de cuenta AWS",
+      "estado": "En proceso",
+      "responsable": "Renato"
+    },
+    {
+      "id": 6,
+      "nombre": "Infraestructura VPC y EC2",
+      "estado": "Completado",
+      "responsable": "Renato"
+    },
+    {
+      "id": 7,
+      "nombre": "Migracion de aplicacion y BD",
+      "estado": "Completado",
+      "responsable": "Renato"
+    },
+    {
+      "id": 8,
+      "nombre": "Gobernanza y SGSI",
+      "estado": "En proceso",
+      "responsable": "Sebastian"
+    },
+    {
+      "id": 9,
+      "nombre": "Verificacion de cumplimiento AWS",
+      "estado": "En proceso",
+      "responsable": "Ambos"
+    },
+    {
+      "id": 10,
+      "nombre": "Publicacion y defensa",
+      "estado": "Pendiente",
+      "responsable": "Ambos"
+    }
+  ],
+  "compliance": [
+    {
+      "id": "CC-01",
+      "nombre": "MFA cuenta root",
+      "esperado": true,
+      "controles": [
+        "A.8.5"
+      ],
+      "observado": null,
+      "evidencia": "",
+      "fecha": "2026-12-02",
+      "estado": "PENDIENTE",
+      "origen": "AWS"
+    },
+    {
+      "id": "CC-02",
+      "nombre": "MFA usuarios IAM",
+      "esperado": true,
+      "controles": [
+        "A.8.5"
+      ],
+      "observado": null,
+      "evidencia": "",
+      "fecha": "2026-12-02",
+      "estado": "PENDIENTE",
+      "origen": "AWS"
+    },
+    {
+      "id": "CC-03",
+      "nombre": "CIDR de la VPC",
+      "esperado": "10.10.0.0/16",
+      "controles": [
+        "A.8.20"
+      ],
+      "observado": "10.10.0.0/16",
+      "evidencia": "Verificacion historica del 02-12-2026. AWS CLI describe-vpcs: INKA-G10-VPC disponible; CIDR confirmado.",
+      "fecha": "2026-12-02",
+      "estado": "CUMPLE",
+      "origen": "AWS"
+    },
+    {
+      "id": "CC-04",
+      "nombre": "CIDR subred publica",
+      "esperado": "10.10.1.0/24",
+      "controles": [
+        "A.8.20",
+        "A.8.22"
+      ],
+      "observado": "10.10.1.0/24",
+      "evidencia": "Verificacion historica del 02-12-2026. AWS CLI describe-subnets: INKA-G10-PUBLIC; IP publica automatica habilitada.",
+      "fecha": "2026-12-02",
+      "estado": "CUMPLE",
+      "origen": "AWS"
+    },
+    {
+      "id": "CC-05",
+      "nombre": "CIDR subred privada",
+      "esperado": "10.10.2.0/24",
+      "controles": [
+        "A.8.22"
+      ],
+      "observado": "10.10.2.0/24",
+      "evidencia": "Verificacion historica del 02-12-2026. AWS CLI describe-subnets y describe-route-tables: subred privada sin ruta directa a IGW.",
+      "fecha": "2026-12-02",
+      "estado": "CUMPLE",
+      "origen": "AWS"
+    },
+    {
+      "id": "CC-06",
+      "nombre": "MariaDB tiene IP publica",
+      "esperado": false,
+      "controles": [
+        "A.8.22"
+      ],
+      "observado": null,
+      "evidencia": "",
+      "fecha": "2026-12-02",
+      "estado": "PENDIENTE",
+      "origen": "AWS"
+    },
+    {
+      "id": "CC-07",
+      "nombre": "SSH abierto a Internet",
+      "esperado": false,
+      "controles": [
+        "A.8.20"
+      ],
+      "observado": false,
+      "evidencia": "Verificacion historica del 02-12-2026. AWS CLI describe-security-groups y describe-instances: SSH limitado a IP /32 y SG WEB.",
+      "fecha": "2026-12-02",
+      "estado": "CUMPLE",
+      "origen": "AWS"
+    },
+    {
+      "id": "CC-08",
+      "nombre": "MariaDB restringido al SG Web",
+      "esperado": true,
+      "controles": [
+        "A.8.3",
+        "A.8.22"
+      ],
+      "observado": true,
+      "evidencia": "Verificacion historica del 02-12-2026. AWS CLI: TCP 3306 permitido exclusivamente desde SG WEB; asociaciones EC2 comprobadas.",
+      "fecha": "2026-12-02",
+      "estado": "CUMPLE",
+      "origen": "AWS"
+    },
+    {
+      "id": "CC-09",
+      "nombre": "HTTPS operativo y valido",
+      "esperado": true,
+      "controles": [
+        "A.8.24"
+      ],
+      "observado": null,
+      "evidencia": "",
+      "fecha": "2026-12-02",
+      "estado": "PENDIENTE",
+      "origen": "AWS"
+    },
+    {
+      "id": "CC-10",
+      "nombre": "Redireccion HTTP a HTTPS",
+      "esperado": true,
+      "controles": [
+        "A.8.24"
+      ],
+      "observado": null,
+      "evidencia": "",
+      "fecha": "2026-12-02",
+      "estado": "PENDIENTE",
+      "origen": "AWS"
+    },
+    {
+      "id": "CC-11",
+      "nombre": "Cifrado de todos los volumenes EBS",
+      "esperado": true,
+      "controles": [
+        "A.8.24"
+      ],
+      "observado": true,
+      "evidencia": "Verificacion historica del 02-12-2026. AWS CLI describe-volumes: dos volumenes gp3 de 10 GB, ambos cifrados.",
+      "fecha": "2026-12-02",
+      "estado": "CUMPLE",
+      "origen": "AWS"
+    },
+    {
+      "id": "CC-12",
+      "nombre": "CloudTrail activo",
+      "esperado": true,
+      "controles": [
+        "A.8.15",
+        "A.8.16"
+      ],
+      "observado": false,
+      "evidencia": "Verificacion historica del 02-12-2026. AWS CLI describe-trails: trailList vacio en us-east-1. Requiere nueva validacion.",
+      "fecha": "2026-12-02",
+      "estado": "NO CUMPLE",
+      "origen": "AWS"
+    },
+    {
+      "id": "CC-13",
+      "nombre": "Alerta AWS Budgets",
+      "esperado": true,
+      "controles": [
+        "A.8.6"
+      ],
+      "observado": null,
+      "evidencia": "",
+      "fecha": "2026-12-02",
+      "estado": "PENDIENTE",
+      "origen": "AWS"
+    },
+    {
+      "id": "CC-14",
+      "nombre": "Privilegios minimos MariaDB",
+      "esperado": true,
+      "controles": [
+        "A.8.2"
+      ],
+      "observado": null,
+      "evidencia": "",
+      "fecha": "2026-12-02",
+      "estado": "PENDIENTE",
+      "origen": "AWS"
+    },
+    {
+      "id": "CC-15",
+      "nombre": "Archivos sensibles accesibles",
+      "esperado": false,
+      "controles": [
+        "A.8.3",
+        "A.8.9"
+      ],
+      "observado": null,
+      "evidencia": "",
+      "fecha": "2026-12-02",
+      "estado": "PENDIENTE",
+      "origen": "AWS"
+    }
+  ],
+  "politicas": [
+    {
+      "id": "POL-G10-01",
+      "titulo": "Politica General de Seguridad de la Informacion",
+      "entorno": "General",
+      "version": "1.0",
+      "responsable": "Direccion y administracion INKA",
+      "estado": "Borrador",
+      "fecha": "2026-12-02",
+      "objetivo": "Proteger la confidencialidad, integridad y disponibilidad de la informacion de Empresa INKA.",
+      "alcance": "Personal, infraestructura, aplicaciones, bases de datos, proveedores y servicios cloud incluidos en el SGSI.",
+      "lineamientos": [
+        "Mantener un inventario actualizado de activos de informacion.",
+        "Asignar responsabilidades individuales de seguridad.",
+        "Aplicar el principio de minimo privilegio.",
+        "Clasificar la informacion segun su sensibilidad.",
+        "Prohibir la publicacion de credenciales y datos personales.",
+        "Gestionar altas, modificaciones y bajas de accesos.",
+        "Capacitar al personal en seguridad de la informacion.",
+        "Registrar, evaluar y responder a incidentes.",
+        "Realizar respaldos y comprobar su restauracion.",
+        "Evaluar periodicamente riesgos y vulnerabilidades.",
+        "Utilizar datos sinteticos en las pruebas academicas.",
+        "Revisar las politicas al menos anualmente y ante cambios relevantes."
+      ],
+      "controles": [
+        "A.5.1",
+        "A.5.2",
+        "A.5.9",
+        "A.5.12",
+        "A.5.15",
+        "A.5.24",
+        "A.5.26",
+        "A.5.31",
+        "A.5.34",
+        "A.5.36",
+        "A.6.3",
+        "A.8.13"
+      ],
+      "hallazgos": [
+        "H-G10-01",
+        "H-G10-03",
+        "H-G10-04",
+        "H-G10-07"
+      ],
+      "nist": [
+        "GV - Gobernar",
+        "ID - Identificar",
+        "PR - Proteger",
+        "DE - Detectar",
+        "RS - Responder",
+        "RC - Recuperar"
+      ],
+      "normativa": [
+        "ISO/IEC 27001:2022",
+        "ISO/IEC 27002:2022",
+        "NIST CSF 2.0",
+        "Ley 21.663 - Evaluar aplicabilidad",
+        "Ley 21.719 - Proteccion de datos personales"
+      ],
+      "verificacion": "Revision del inventario, SoA, registros de acceso, auditorias, gestion de incidentes y cumplimiento de obligaciones aplicables.",
+      "aprobacion": ""
+    },
+    {
+      "id": "POL-G10-02",
+      "titulo": "Politica de Seguridad On-Premise",
+      "entorno": "On-premise",
+      "version": "1.0",
+      "responsable": "Administracion de infraestructura INKA",
+      "estado": "Borrador",
+      "fecha": "2026-12-02",
+      "objetivo": "Reducir la exposicion de los sistemas locales y proteger los activos durante la migracion hacia AWS.",
+      "alcance": "Router de borde, switches, VLAN 10, 20, 99 y 100, servidores web, MariaDB, servidor de archivos y estaciones de trabajo.",
+      "lineamientos": [
+        "Mantener separadas las redes de usuarios, servidores y DMZ.",
+        "Restringir el acceso administrativo a equipos autorizados.",
+        "Utilizar SSH en lugar de protocolos administrativos inseguros.",
+        "Limitar los servicios y puertos a los estrictamente necesarios.",
+        "Evitar la exposicion directa de MariaDB a Internet.",
+        "Eliminar archivos de respaldo del directorio web.",
+        "Almacenar las credenciales fuera del codigo fuente.",
+        "Aplicar autenticacion al panel administrativo.",
+        "Restringir los privilegios de las cuentas MariaDB.",
+        "Validar entradas, sesiones y operaciones de compra.",
+        "Actualizar los sistemas operativos y aplicaciones.",
+        "Proteger fisicamente los equipos y medios de almacenamiento.",
+        "Realizar respaldos antes de ejecutar la migracion.",
+        "Documentar los cambios y conservar evidencias tecnicas."
+      ],
+      "controles": [
+        "A.5.17",
+        "A.5.18",
+        "A.7.2",
+        "A.7.8",
+        "A.7.13",
+        "A.8.2",
+        "A.8.3",
+        "A.8.5",
+        "A.8.8",
+        "A.8.9",
+        "A.8.13",
+        "A.8.15",
+        "A.8.20",
+        "A.8.22",
+        "A.8.24",
+        "A.8.26",
+        "A.8.28",
+        "A.8.29"
+      ],
+      "hallazgos": [
+        "H-G10-01",
+        "H-G10-02",
+        "H-G10-03",
+        "H-G10-04",
+        "H-G10-05",
+        "H-G10-06",
+        "H-G10-07",
+        "H-G10-08",
+        "H-G10-09",
+        "H-G10-10",
+        "H-G10-11"
+      ],
+      "nist": [
+        "ID - Identificar",
+        "PR - Proteger",
+        "DE - Detectar",
+        "RS - Responder",
+        "RC - Recuperar"
+      ],
+      "normativa": [
+        "ISO/IEC 27001:2022",
+        "ISO/IEC 27002:2022",
+        "NIST CSF 2.0",
+        "Ley 21.663 - Evaluar aplicabilidad",
+        "Ley 21.719 - Proteccion de datos personales"
+      ],
+      "verificacion": "Auditoria de configuraciones, codigo PHP, privilegios SQL, segmentacion y pruebas de seguridad autorizadas."
+    },
+    {
+      "id": "POL-G10-03",
+      "titulo": "Politica de Seguridad On-Cloud",
+      "entorno": "AWS",
+      "version": "1.0",
+      "responsable": "Administracion cloud INKA",
+      "estado": "Borrador",
+      "fecha": "2026-12-02",
+      "objetivo": "Garantizar una migracion segura hacia AWS mediante controles de identidad, red, cifrado, trazabilidad y disponibilidad.",
+      "alcance": "Cuenta AWS Academy, IAM, VPC, subredes, EC2, Security Groups, EBS, KMS, CloudTrail, Budgets y aplicacion INKA.",
+      "lineamientos": [
+        "Evitar el uso cotidiano de la cuenta root.",
+        "Aplicar roles y permisos IAM de minimo privilegio.",
+        "Habilitar MFA en cuentas administrativas cuando el entorno lo permita.",
+        "Documentar el procedimiento MFA cuando AWS Academy impida su activacion.",
+        "Utilizar la VPC 10.10.0.0/16.",
+        "Ubicar el servidor web en la subred publica 10.10.1.0/24.",
+        "Ubicar MariaDB en la subred privada 10.10.2.0/24.",
+        "Mantener la base de datos sin IP publica.",
+        "Restringir TCP 3306 al Security Group del servidor web.",
+        "Restringir SSH a origenes administrativos autorizados.",
+        "Utilizar HTTPS con certificados validos.",
+        "Redirigir las solicitudes HTTP hacia HTTPS.",
+        "Cifrar los volumenes EBS mediante AWS KMS.",
+        "Mantener secretos fuera del directorio web.",
+        "Habilitar registros administrativos mediante CloudTrail.",
+        "Configurar alertas de presupuesto y revisar el consumo.",
+        "Mantener Ubuntu, Apache, PHP y MariaDB actualizados.",
+        "Realizar respaldos y verificar procedimientos de recuperacion.",
+        "Ejecutar verificaciones automatizadas de cumplimiento.",
+        "Documentar limitaciones del entorno sin declarar controles no verificados como cumplidos."
+      ],
+      "controles": [
+        "A.5.19",
+        "A.5.23",
+        "A.8.2",
+        "A.8.3",
+        "A.8.5",
+        "A.8.6",
+        "A.8.9",
+        "A.8.13",
+        "A.8.15",
+        "A.8.16",
+        "A.8.20",
+        "A.8.21",
+        "A.8.22",
+        "A.8.24",
+        "A.8.27",
+        "A.8.29",
+        "A.8.32"
+      ],
+      "hallazgos": [
+        "H-G10-01",
+        "H-G10-02",
+        "H-G10-04",
+        "H-G10-09",
+        "H-G10-10",
+        "H-G10-11"
+      ],
+      "nist": [
+        "GV - Gobernar",
+        "ID - Identificar",
+        "PR - Proteger",
+        "DE - Detectar",
+        "RS - Responder",
+        "RC - Recuperar"
+      ],
+      "normativa": [
+        "ISO/IEC 27001:2022",
+        "ISO/IEC 27002:2022",
+        "NIST CSF 2.0",
+        "Ley 21.663 - Evaluar aplicabilidad",
+        "Ley 21.719 - Proteccion de datos personales",
+        "Modelo de responsabilidad compartida AWS"
+      ],
+      "verificacion": "Resultados de AWS CLI, Nmap, Curl, configuraciones de servidores y revision de evidencias del Compliance Check."
+    }
+  ],
+  "evidenciasAws": [
+    {
+      "id": "EV-AWS-01",
+      "archivo": "01_Identidad_AWS.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-02",
+      "archivo": "02_Entorno_Inicial_AWS.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-03",
+      "archivo": "03_Identificadores_Recursos.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-04",
+      "archivo": "04_VPC_SUBREDES_GETWAY.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-05",
+      "archivo": "05_Verificacion_Tablas_Rutas.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-06",
+      "archivo": "ConfiguracionSegura-PuertoPrivado.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-07",
+      "archivo": "Creacion_Security_Groups.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-08",
+      "archivo": "DB_Archivos_Recibidos.png",
+      "categoria": "Base de datos",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-09",
+      "archivo": "DB_Conexion_Proxy.png",
+      "categoria": "Base de datos",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-10",
+      "archivo": "DB_Conexion_SSH.png",
+      "categoria": "Base de datos",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-11",
+      "archivo": "DB_Instalacion_MariaDB.png",
+      "categoria": "Base de datos",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-12",
+      "archivo": "DB_Privilegios_Minimos.png",
+      "categoria": "Base de datos",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-13",
+      "archivo": "DB_Rotacion_Credencial.png",
+      "categoria": "Base de datos",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-14",
+      "archivo": "DB_Sistema_Operativo-DB_Recursos-DB_Aislamiento_Internet.png",
+      "categoria": "Base de datos",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-15",
+      "archivo": "DB_SSH_Temporal.png",
+      "categoria": "Base de datos",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-16",
+      "archivo": "DB_Tablas_INKA.png",
+      "categoria": "Base de datos",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-17",
+      "archivo": "DB_Transferencia_SQL.png",
+      "categoria": "Base de datos",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-18",
+      "archivo": "DB_Usuario_INKA_APP.png",
+      "categoria": "Base de datos",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-19",
+      "archivo": "DB_Verificacion_MariaDB.png",
+      "categoria": "Base de datos",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-20",
+      "archivo": "EC2_Cifrado_Inicial.png",
+      "categoria": "Infraestructura EC2",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-21",
+      "archivo": "EC2_Claves_SSH.png",
+      "categoria": "Infraestructura EC2",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-22",
+      "archivo": "EC2_Imagen_Ubuntu.png",
+      "categoria": "Infraestructura EC2",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-23",
+      "archivo": "EC2_Tipos_Disponibles.png",
+      "categoria": "Infraestructura EC2",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-24",
+      "archivo": "Identificadores_SG.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-25",
+      "archivo": "Mapa_Recursos_VPC.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-26",
+      "archivo": "Navegador.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-27",
+      "archivo": "Reglas_Entrada_SG.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-28",
+      "archivo": "Reglas_Salida_SG.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-29",
+      "archivo": "SG_DB_Consola.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-30",
+      "archivo": "SG_WEB_Consola.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-31",
+      "archivo": "Subredes_Consola.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-32",
+      "archivo": "Verificacion_SG.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-33",
+      "archivo": "version-estado-verificacion-puertos-MARIADB.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-34",
+      "archivo": "versionApache-ExtensionPHP-ClienteMariaDB-EstadoApache-PuertoEscucha-PruebaHTTP.png",
+      "categoria": "Infraestructura y redes",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-35",
+      "archivo": "WEB_Archivos_INKA.png",
+      "categoria": "Aplicacion web",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-36",
+      "archivo": "WEB_Conectividad_Internet.png",
+      "categoria": "Aplicacion web",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-37",
+      "archivo": "WEB_Conexion_MariaDB.png",
+      "categoria": "Aplicacion web",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-38",
+      "archivo": "WEB_Conexion_SSH.png",
+      "categoria": "Aplicacion web",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-39",
+      "archivo": "WEB_Configuracion_BD.png",
+      "categoria": "Aplicacion web",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-40",
+      "archivo": "WEB_Credencial_Admin.png",
+      "categoria": "Aplicacion web",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-41",
+      "archivo": "WEB_Permisos_Seguridad.png",
+      "categoria": "Aplicacion web",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-42",
+      "archivo": "WEB_Proxy_Temporal.png",
+      "categoria": "Aplicacion web",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-43",
+      "archivo": "WEB_Prueba_PHP_MariaDB.png",
+      "categoria": "Aplicacion web",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-44",
+      "archivo": "WEB_Recursos_Servidor.png",
+      "categoria": "Aplicacion web",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-45",
+      "archivo": "WEB_Sistema_Operativo.png",
+      "categoria": "Aplicacion web",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    },
+    {
+      "id": "EV-AWS-46",
+      "archivo": "WEB_Transferencia_INKA.png",
+      "categoria": "Aplicacion web",
+      "origen": "Evidencias entregadas por Renato",
+      "revision": "Pendiente",
+      "publicable": false
+    }
+  ],
+  "excepciones": [
+    {
+      "id": "EX-G10-01",
+      "control": "A.8.5",
+      "requisito": "MFA en AWS",
+      "motivo": "Limitaciones del entorno AWS Academy.",
+      "autorizacion": "Correo del docente.",
+      "alternativa": "Procedimiento MFA documentado en docs/mfa.md",
+      "estadoTecnico": "Pendiente de verificacion",
+      "estadoAcademico": "Procedimiento documentado"
+    }
+  ]
+}
